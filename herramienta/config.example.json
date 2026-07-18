@@ -1,0 +1,7 @@
+{
+  "_comentario": "Copia este archivo como config.json y rellena tus datos. config.json NO se sube a GitHub (esta en .gitignore).",
+  "nombre": "Tu Nombre",
+  "telefono": "600 000 000",
+  "email": "tu@email.com",
+  "ciudad_por_defecto": "Ronda, Málaga"
+}

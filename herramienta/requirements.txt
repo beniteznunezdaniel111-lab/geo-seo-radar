@@ -1,0 +1,4 @@
+# El auditor funciona solo con la libreria estandar de Python.
+# 'requests' es opcional (mejora la descarga de webs). Instalalo con:
+#   py -m pip install requests
+requests>=2.28

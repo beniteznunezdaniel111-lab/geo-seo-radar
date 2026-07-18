@@ -1,0 +1,16 @@
+# --- Datos personales y claves: NUNCA subir ---
+herramienta/config.json
+herramienta/gemini_api_key.txt
+
+# --- Archivos que se generan al usar la herramienta ---
+herramienta/informe-auditorias.csv
+herramienta/informe-lote.csv
+herramienta/leads-ronda.csv
+herramienta/mensajes/
+herramienta/ubicaciones.json
+herramienta/panel.log
+*.log
+
+# --- Python ---
+__pycache__/
+*.pyc

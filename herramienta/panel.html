@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEO-SEO Radar · Captación local SEO + GEO</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#171b22; --panel2:#1e2530; --line:#2a323f;
+    --txt:#e6edf3; --muted:#9aa7b4; --accent:#2dd4bf; --accent2:#38bdf8;
+    --green:#22c55e; --yellow:#eab308; --red:#ef4444;
+    --wa:#25d366;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--txt);line-height:1.5}
+  header{padding:22px 28px;border-bottom:1px solid var(--line);
+         display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+         background:linear-gradient(180deg,#131820,#0e1116)}
+  header h1{margin:0;font-size:20px;letter-spacing:.2px}
+  header h1 span{color:var(--accent)}
+  .firma{font-size:13px;color:var(--muted)}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 20px 60px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+        padding:20px 22px;margin-bottom:22px}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);
+     margin:0 0 14px}
+  .form-grid{display:grid;grid-template-columns:1.4fr 2fr 1fr;gap:12px}
+  @media(max-width:720px){.form-grid{grid-template-columns:1fr}}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);
+        background:var(--panel2);color:var(--txt);font-size:14px}
+  input:focus{outline:none;border-color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px}
+  /* ubicación */
+  .ubic-grid{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+  .ubic-grid>div{min-width:180px}
+  #ubicActual{margin-top:10px;font-weight:600;color:var(--accent)}
+  /* buscador */
+  .buscar-grid{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+  .buscar-grid>div{min-width:200px}
+  select{padding:11px 12px;border-radius:9px;border:1px solid var(--line);
+         background:var(--panel2);color:var(--txt);font-size:14px;min-width:200px}
+  select:focus{outline:none;border-color:var(--accent)}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--txt);
+       margin:0 0 4px;cursor:pointer}
+  .chk input{width:auto}
+  .bres{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .bres table{margin:0}
+  .bres td,.bres th{padding:8px 10px}
+  .mini{cursor:pointer;border:none;border-radius:7px;padding:6px 11px;font-size:12.5px;
+        font-weight:600;background:var(--accent);color:#04201c}
+  .mini:hover{filter:brightness(1.08)}
+  .btn{cursor:pointer;border:none;border-radius:9px;padding:12px 18px;font-size:14px;
+       font-weight:600;background:var(--accent);color:#04201c;transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  .btn.wa{background:var(--wa);color:#04220f}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  /* resultado */
+  #result{display:none}
+  .res-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+  .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;
+         border:1px solid var(--line);color:var(--muted)}
+  .neg-name{font-size:20px;font-weight:700}
+  .neg-url{font-size:13px;color:var(--muted);word-break:break-all}
+  .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px}
+  @media(max-width:560px){.scores{grid-template-columns:1fr}}
+  .score{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .score .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .score .val{font-size:26px;font-weight:800;margin:2px 0 8px}
+  .bar{height:8px;border-radius:6px;background:#2a323f;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:6px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  .flist{margin:0;padding:0;list-style:none}
+  .flist li{padding:9px 12px;border-radius:9px;margin-bottom:8px;font-size:13.5px;
+            border:1px solid var(--line);background:var(--panel2)}
+  .flist.geo li{border-left:3px solid var(--accent)}
+  .flist.seo li{border-left:3px solid var(--accent2)}
+  .strong li{border-left:3px solid var(--green)}
+  .sub{font-size:12px;color:var(--muted);margin:0 0 8px;font-weight:700;
+       text-transform:uppercase;letter-spacing:.5px}
+  .tag-geo{color:var(--accent)} .tag-seo{color:var(--accent2)} .tag-ok{color:var(--green)}
+  /* prueba en IA */
+  .ia-box{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:16px;
+          background:linear-gradient(180deg,#141b1a,var(--panel2))}
+  .ia-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .ia-head .btn{padding:9px 14px;font-size:13px}
+  .ia-result{margin-top:12px;font-size:14px;white-space:pre-wrap;color:var(--txt);
+             background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px;
+             line-height:1.55}
+  .ia-result.muted{color:var(--muted)}
+  .ia-otras{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .ia-otras>span{font-size:12.5px;color:var(--muted)}
+  .ia-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:11px}
+  @media(max-width:720px){.ia-cols{grid-template-columns:1fr}}
+  .ia-col-head{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;margin-bottom:6px}
+  .ia-col-head .mini{margin-left:auto;color:#fff}
+  .ia-paste{width:100%;min-height:90px;padding:10px;border-radius:9px;font-size:12.5px;
+            background:var(--panel);border:1px solid var(--line);color:var(--txt);
+            font-family:inherit;resize:vertical}
+  .ia-paste:focus{outline:none;border-color:var(--accent)}
+  .dot-gpt,.dot-plx,.dot-cla{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .dot-gpt{background:#10a37f} .dot-plx{background:#20808d} .dot-cla{background:#d97757}
+  .ia-gpt{background:#10a37f} .ia-plx{background:#20808d} .ia-cla{background:#d97757}
+  .keybox{background:var(--panel);border:1px solid var(--yellow);border-radius:9px;padding:13px;
+          font-size:13.5px;line-height:1.6;margin-top:12px}
+  .keybox code{background:#0b0e13;padding:1px 6px;border-radius:5px;color:var(--accent)}
+  .keybox a{color:var(--accent2)}
+  /* mensajes */
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{cursor:pointer;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;
+       background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .tab.active{color:var(--txt);border-color:var(--accent)}
+  textarea{width:100%;min-height:170px;padding:13px;border-radius:10px;font-size:13.5px;
+           background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+           font-family:inherit;resize:vertical}
+  /* leads */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+  td.sc{font-weight:700}
+  .empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+  /* mini-CRM leads */
+  select.seg{min-width:auto;padding:5px 8px;font-size:12.5px;border-radius:7px}
+  .seg-Pendiente{border-color:var(--line)}
+  .seg-Contactado{border-color:var(--accent2);color:var(--accent2)}
+  .seg-Respondió{border-color:var(--yellow);color:var(--yellow)}
+  .seg-Cliente{border-color:var(--green);color:var(--green)}
+  .seg-Descartado{border-color:var(--red);color:var(--muted)}
+  .notas-in{padding:6px 9px;font-size:12.5px;min-width:150px;width:100%}
+  .del{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--red);
+       border-radius:7px;padding:5px 9px;font-size:13px}
+  .del:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  /* toast */
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);
+         background:var(--accent);color:#04201c;padding:11px 20px;border-radius:10px;
+         font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid #04201c60;
+        border-top-color:#04201c;border-radius:50%;animation:s .7s linear infinite;
+        vertical-align:-2px;margin-right:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>GEO-SEO Radar · <span>SEO + GEO</span></h1>
+  <div class="firma" id="firma"></div>
+</header>
+
+<div class="wrap">
+
+  <!-- UBICACIÓN + BUSCADOR -->
+  <div class="card">
+    <h2>1 · Ubicación y búsqueda</h2>
+    <div class="ubic-grid">
+      <div>
+        <label>Ciudad o pueblo</label>
+        <input id="ubicInput" list="ubicRecientes" placeholder="Ronda, Málaga">
+        <datalist id="ubicRecientes"></datalist>
+      </div>
+      <div>
+        <label>Área (radio)</label>
+        <select id="ubicRadio">
+          <option value="3000">3 km · pueblo</option>
+          <option value="5000" selected>5 km · normal</option>
+          <option value="10000">10 km · ciudad</option>
+          <option value="15000">15 km · área grande</option>
+        </select>
+      </div>
+      <button class="btn sec" id="btnUbic" onclick="fijarUbicacion()">Fijar ubicación</button>
+    </div>
+    <div class="hint" id="ubicActual">Zona actual: Ronda, Málaga · 5 km</div>
+
+    <div class="buscar-grid" style="margin-top:14px">
+      <div>
+        <label>Gremio</label>
+        <select id="gremio"></select>
+      </div>
+      <label class="chk"><input type="checkbox" id="soloSinWeb" checked> Solo sin web (mejores leads)</label>
+      <button class="btn" id="btnBuscar" onclick="buscarNegocios()">Buscar</button>
+    </div>
+    <div class="hint">Datos reales de OpenStreetMap (gratis). Pulsa “Auditar” en cualquiera para analizarlo.</div>
+    <div id="buscarBox" style="margin-top:14px"></div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="card">
+    <h2>2 · Auditar un negocio</h2>
+    <div class="form-grid">
+      <div>
+        <label>Nombre del negocio</label>
+        <input id="negocio" placeholder="Bar Pepe">
+      </div>
+      <div>
+        <label>Web (déjala vacía si no tiene)</label>
+        <input id="web" placeholder="www.barpepe.es">
+      </div>
+      <div>
+        <label>Teléfono del negocio</label>
+        <input id="telefono" placeholder="952 000 000">
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnAudit" onclick="auditar()">Auditar en vivo</button>
+      <span class="hint">Analiza la web (SEO + GEO) y te prepara el mensaje. Sin web = ángulo GEO.</span>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="card" id="result">
+    <div class="res-head">
+      <span class="dot" id="dot"></span>
+      <div>
+        <div class="neg-name" id="rNombre"></div>
+        <div class="neg-url" id="rUrl"></div>
+      </div>
+      <span class="badge" id="rEstado" style="margin-left:auto"></span>
+    </div>
+
+    <div class="scores">
+      <div class="score"><div class="lbl">SEO (Google)</div><div class="val" id="sSeo">0</div>
+        <div class="bar"><i id="bSeo" style="background:var(--accent2)"></i></div></div>
+      <div class="score"><div class="lbl">GEO (IA)</div><div class="val" id="sGeo">0</div>
+        <div class="bar"><i id="bGeo" style="background:var(--accent)"></i></div></div>
+      <div class="score"><div class="lbl">Total</div><div class="val" id="sTot">0</div>
+        <div class="bar"><i id="bTot"></i></div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <p class="sub tag-geo">🤖 Oportunidad en IA (GEO)</p>
+        <ul class="flist geo" id="fGeo"></ul>
+      </div>
+      <div>
+        <p class="sub tag-seo">🔎 Mejoras SEO (Google)</p>
+        <ul class="flist seo" id="fSeo"></ul>
+      </div>
+    </div>
+    <div id="fuertesWrap" style="margin-top:6px;display:none">
+      <p class="sub tag-ok">✅ Ya lo tiene bien</p>
+      <ul class="flist strong" id="fFuertes"></ul>
+    </div>
+
+    <!-- PRUEBA EN IA (GEMINI) -->
+    <div class="ia-box">
+      <div class="ia-head">
+        <p class="sub tag-geo" style="margin:0">🧠 ¿Lo recomienda la IA? (Gemini en directo)</p>
+        <button class="btn" id="btnIa" onclick="iaCheck()">Comprobar en Gemini</button>
+      </div>
+      <div id="iaResult" class="ia-result">
+        Pulsa el botón para preguntarle a Gemini si conoce y recomendaría este negocio.
+        Es tu prueba de venta más potente.
+      </div>
+      <div class="ia-otras">
+        <span>Otras IAs: pulsa <b>Abrir ↗</b> (sale con la pregunta escrita), copia su respuesta y pégala aquí. Se guarda con el lead.</span>
+        <div class="ia-cols">
+          <div class="ia-col">
+            <div class="ia-col-head"><span class="dot-gpt"></span>ChatGPT
+              <button class="mini ia-gpt" onclick="abrirIA('chatgpt')">Abrir ↗</button></div>
+            <textarea id="iaGpt" class="ia-paste" placeholder="Pega aquí lo que responda ChatGPT…"
+              onchange="guardarIaNota('ia_chatgpt',this.value)"></textarea>
+          </div>
+          <div class="ia-col">
+            <div class="ia-col-head"><span class="dot-plx"></span>Perplexity
+              <button class="mini ia-plx" onclick="abrirIA('perplexity')">Abrir ↗</button></div>
+            <textarea id="iaPlx" class="ia-paste" placeholder="Pega aquí lo que responda Perplexity…"
+              onchange="guardarIaNota('ia_perplexity',this.value)"></textarea>
+          </div>
+          <div class="ia-col">
+            <div class="ia-col-head"><span class="dot-cla"></span>Claude
+              <button class="mini ia-cla" onclick="abrirIA('claude')">Abrir ↗</button></div>
+            <textarea id="iaCla" class="ia-paste" placeholder="Pega aquí lo que responda Claude…"
+              onchange="guardarIaNota('ia_claude',this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENSAJES -->
+    <div style="margin-top:22px">
+      <h2>Mensaje listo para enviar</h2>
+      <div class="tabs">
+        <div class="tab active" id="tabWa" onclick="verMsg('wa')">WhatsApp</div>
+        <div class="tab" id="tabEmail" onclick="verMsg('email')">Email</div>
+      </div>
+      <textarea id="msg"></textarea>
+      <div class="row">
+        <button class="btn" onclick="copiar()">📋 Copiar</button>
+        <button class="btn wa" id="btnWa" onclick="abrirWa()">Abrir en WhatsApp</button>
+        <button class="btn sec" onclick="guardar()">💾 Guardar como lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div class="card">
+    <h2 style="display:flex;justify-content:space-between;align-items:center">
+      3 · Leads guardados
+      <button class="btn sec" style="padding:6px 12px;font-size:12px" onclick="cargarLeads()">↻ Actualizar</button>
+    </h2>
+    <div id="leadsBox"><div class="empty">Cargando…</div></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+let actual = null;        // resultado de la auditoria en curso
+let vista = 'wa';         // pestaña de mensaje activa
+let ubicacion = {nombre:'Ronda, Málaga', lat:36.7429, lon:-5.1668, radio:5000};
+
+function ciudadCorta(n){ return (n||'Ronda').split(',')[0].trim(); }
+
+async function cargarUbicacion(){
+  try{
+    const r=await fetch('/api/ubicacion'); const d=await r.json();
+    ubicacion=Object.assign(ubicacion, d.actual||{});
+    document.getElementById('ubicInput').value=ubicacion.nombre;
+    document.getElementById('ubicRadio').value=String(ubicacion.radio||5000);
+    // rellena el desplegable de recientes
+    const dl=document.getElementById('ubicRecientes'); dl.innerHTML='';
+    (d.recientes||[]).forEach(u=>{ const o=document.createElement('option'); o.value=u.nombre; dl.appendChild(o); });
+    pintarUbicActual();
+  }catch(e){}
+}
+function pintarUbicActual(){
+  const km=Math.round((ubicacion.radio||5000)/1000);
+  document.getElementById('ubicActual').textContent='Zona actual: '+ubicacion.nombre+' · '+km+' km';
+  const t=document.getElementById('buscarCiudad'); if(t) t.textContent=ciudadCorta(ubicacion.nombre);
+}
+async function fijarUbicacion(){
+  const lugar=document.getElementById('ubicInput').value.trim();
+  const radio=parseInt(document.getElementById('ubicRadio').value);
+  if(!lugar){ toast('Escribe una ciudad o pueblo'); return; }
+  const btn=document.getElementById('btnUbic');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Localizando…';
+  try{
+    const r=await fetch('/api/geocode',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({lugar, radio})});
+    const d=await r.json();
+    if(d.ok){ ubicacion={nombre:d.nombre, lat:d.lat, lon:d.lon, radio:d.radio};
+      pintarUbicActual(); toast('Ubicación fijada: '+ciudadCorta(d.nombre)); cargarUbicacion(); }
+    else toast(d.error||'No se pudo localizar');
+  }catch(e){ toast('Error al localizar: '+e); }
+  finally{ btn.disabled=false; btn.textContent='Fijar ubicación'; }
+}
+
+// etiquetas bonitas para los gremios
+const GREMIO_LABELS = {
+  'restaurantes':'Restaurantes','bares-cafeterias':'Bares y cafeterías','hoteles':'Hoteles y alojamiento',
+  'peluquerias':'Peluquerías y belleza','tiendas':'Tiendas / comercio','panaderias':'Panaderías y pastelerías',
+  'salud':'Salud (dentistas, clínicas…)','coches-talleres':'Coches y talleres','inmobiliarias':'Inmobiliarias',
+  'gimnasios':'Gimnasios y deporte','abogados-gestorias':'Abogados y gestorías'
+};
+
+async function cargarGremios(){
+  try{
+    const r=await fetch('/api/gremios'); const gs=await r.json();
+    const sel=document.getElementById('gremio'); sel.innerHTML='';
+    gs.forEach(g=>{ const o=document.createElement('option'); o.value=g;
+      o.textContent=GREMIO_LABELS[g]||g; sel.appendChild(o); });
+  }catch(e){}
+}
+
+async function buscarNegocios(){
+  const gremio=document.getElementById('gremio').value;
+  const soloSinWeb=document.getElementById('soloSinWeb').checked;
+  const btn=document.getElementById('btnBuscar');
+  const box=document.getElementById('buscarBox');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Buscando…';
+  box.innerHTML='<div class="empty">Consultando OpenStreetMap…</div>';
+  try{
+    const r=await fetch('/api/buscar',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({gremio, lat:ubicacion.lat, lon:ubicacion.lon, radio:ubicacion.radio})});
+    const d=await r.json();
+    if(!d.ok){ box.innerHTML='<div class="empty">⚠️ '+esc(d.error)+'</div>'; return; }
+    let lista=d.negocios; if(soloSinWeb) lista=lista.filter(n=>!n.tiene_web);
+    if(!lista.length){ box.innerHTML='<div class="empty">Sin resultados para ese filtro.</div>'; return; }
+    let h=`<div style="margin-bottom:8px;color:var(--muted);font-size:13px">`+
+      `${lista.length} negocios · ${d.sin_web} sin web en total. Los 🔴 sin web son tus mejores leads.</div>`+
+      `<div class="bres"><table><thead><tr><th></th><th>Negocio</th><th>Teléfono</th><th>Dirección</th><th></th></tr></thead><tbody>`;
+    lista.forEach((n,i)=>{
+      const mark=n.tiene_web?'🟢':'🔴';
+      h+=`<tr><td>${mark}</td><td>${esc(n.negocio)}</td><td>${esc(n.telefono||'—')}</td>`+
+         `<td style="color:var(--muted)">${esc(n.direccion||'')}</td>`+
+         `<td><button class="mini" onclick='auditarDesde(${i})'>Auditar →</button></td></tr>`;
+    });
+    box.innerHTML=h+'</tbody></table></div>';
+    window._buscados=lista;
+  }catch(e){ box.innerHTML='<div class="empty">Error: '+esc(e)+'</div>'; }
+  finally{ btn.disabled=false; btn.textContent='Buscar'; }
+}
+
+function auditarDesde(i){
+  const n=(window._buscados||[])[i]; if(!n) return;
+  document.getElementById('negocio').value=n.negocio;
+  document.getElementById('web').value=n.web||'';
+  document.getElementById('telefono').value=n.telefono||'';
+  auditar();
+}
+
+function color(pct){ return pct>=70?'var(--green)':pct>=40?'var(--yellow)':'var(--red)'; }
+
+async function auditar(){
+  const negocio = document.getElementById('negocio').value.trim();
+  const web = document.getElementById('web').value.trim();
+  const telefono = document.getElementById('telefono').value.trim();
+  if(!negocio && !web){ toast('Pon al menos el nombre o la web'); return; }
+
+  const btn = document.getElementById('btnAudit');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Auditando…';
+  try{
+    const r = await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({negocio,web,telefono,ciudad:ciudadCorta(ubicacion.nombre)})});
+    const d = await r.json();
+    if(d.error && !d.total_pct){ /* sigue mostrando, error informativo */ }
+    actual = d;
+    pintar(d);
+  }catch(e){ toast('Error al auditar: '+e); }
+  finally{ btn.disabled=false; btn.textContent='Auditar en vivo'; }
+}
+
+function pintar(d){
+  document.getElementById('result').style.display='block';
+  document.getElementById('rNombre').textContent = d.negocio;
+  document.getElementById('rUrl').textContent = d.web || (d.error ? d.error : 'Sin web · ángulo GEO');
+  const est = document.getElementById('rEstado'); est.textContent = d.estado;
+  document.getElementById('dot').style.background = color(d.total_pct);
+
+  set('sSeo','bSeo',d.seo_pct,'var(--accent2)');
+  set('sGeo','bGeo',d.geo_pct,'var(--accent)');
+  set('sTot','bTot',d.total_pct,color(d.total_pct));
+
+  lista('fGeo', d.fallos_geo, 'Sin fallos GEO detectados 🎉');
+  lista('fSeo', d.fallos_seo, 'Sin fallos SEO detectados 🎉');
+  const fw = document.getElementById('fuertesWrap');
+  if(d.puntos_fuertes && d.puntos_fuertes.length){ fw.style.display='block'; lista('fFuertes', d.puntos_fuertes,''); }
+  else fw.style.display='none';
+
+  vista='wa'; verMsg('wa');
+  document.getElementById('btnWa').style.display = d.telefono ? 'inline-block':'none';
+  // resetea la prueba en IA para el nuevo negocio
+  const ia=document.getElementById('iaResult'); ia.classList.add('muted');
+  ia.textContent='Pulsa el botón para preguntarle a Gemini si conoce y recomendaría este negocio. Es tu prueba de venta más potente.';
+  document.getElementById('btnIa').disabled=false;
+  cargarIaNotas(d.negocio);   // recupera respuestas IA guardadas de este negocio
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function set(idVal,idBar,pct,col){
+  document.getElementById(idVal).textContent = pct;
+  const b=document.getElementById(idBar); b.style.width=pct+'%'; b.style.background=col;
+}
+function lista(id, arr, vacio){
+  const ul=document.getElementById(id); ul.innerHTML='';
+  if(!arr || !arr.length){ if(vacio){ul.innerHTML='<li style="border-left-color:var(--green)">'+vacio+'</li>';} return; }
+  arr.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+}
+
+function verMsg(t){
+  vista=t;
+  document.getElementById('tabWa').classList.toggle('active',t==='wa');
+  document.getElementById('tabEmail').classList.toggle('active',t==='email');
+  document.getElementById('msg').value = t==='wa' ? actual.whatsapp : actual.email;
+}
+function copiar(){ const ta=document.getElementById('msg'); ta.select();
+  navigator.clipboard.writeText(ta.value).then(()=>toast('Copiado ✓')); }
+function abrirWa(){
+  let tel=(actual.telefono||'').replace(/\D/g,''); if(!tel){toast('Sin teléfono');return;}
+  if(tel.length<=9) tel='34'+tel;
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(document.getElementById('msg').value),'_blank');
+}
+async function guardar(){
+  if(!actual) return;
+  // recoge la posible edición del mensaje actual
+  if(vista==='wa') actual.whatsapp=document.getElementById('msg').value;
+  else actual.email=document.getElementById('msg').value;
+  // incluye las respuestas de las otras IAs pegadas a mano
+  actual.ia_chatgpt=document.getElementById('iaGpt').value;
+  actual.ia_perplexity=document.getElementById('iaPlx').value;
+  actual.ia_claude=document.getElementById('iaCla').value;
+  const r=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(actual)});
+  const d=await r.json();
+  if(d.ok){ toast('Guardado en leads ✓'); cargarLeads(); }
+  else toast('Error al guardar');
+}
+
+async function iaCheck(){
+  if(!actual){ toast('Audita primero un negocio'); return; }
+  const btn=document.getElementById('btnIa');
+  const box=document.getElementById('iaResult');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Preguntando…';
+  box.classList.add('muted'); box.textContent='Consultando a Gemini…';
+  try{
+    const r=await fetch('/api/ia-check',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({negocio:actual.negocio, web:actual.web, lugar:ubicacion.nombre})});
+    const d=await r.json();
+    if(d.ok){ box.classList.remove('muted'); box.textContent=d.answer;
+      if(actual){ actual.ia_gemini=d.answer; guardarIaNota('ia_gemini',d.answer); } }
+    else if(d.needs_key){ box.classList.remove('muted'); box.innerHTML=keyInstrucciones(); }
+    else { box.classList.remove('muted'); box.textContent='⚠️ '+(d.error||'No se pudo consultar.'); }
+  }catch(e){ box.textContent='Error: '+e; }
+  finally{ btn.disabled=false; btn.textContent='Comprobar en Gemini'; }
+}
+function preguntaIA(){
+  const n = actual ? actual.negocio : '';
+  const lug = ubicacion.nombre || 'Ronda, Málaga';
+  const ciu = ciudadCorta(lug);
+  return `¿Conoces el negocio "${n}" en ${lug}? ¿A qué se dedica, `+
+         `cuál es su dirección, teléfono y horario, y lo recomendarías si alguien `+
+         `busca ese tipo de negocio en ${ciu}?`;
+}
+function abrirIA(cual){
+  if(!actual){ toast('Audita primero un negocio'); return; }
+  const q = encodeURIComponent(preguntaIA());
+  const urls = {
+    chatgpt:    'https://chatgpt.com/?q='+q,
+    perplexity: 'https://www.perplexity.ai/search?q='+q,
+    claude:     'https://claude.ai/new?q='+q
+  };
+  window.open(urls[cual], '_blank');
+}
+// guarda una respuesta IA en caliente (si el negocio ya es lead); si no, se
+// guardará cuando pulses "Guardar como lead"
+async function guardarIaNota(campo, valor){
+  if(!actual) return;
+  actual[campo]=valor;
+  const r=await fetch('/api/lead-update',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({negocio:actual.negocio, campos:{[campo]:valor}})});
+  const d=await r.json();
+  if(d.ok) toast('Respuesta IA guardada ✓');
+}
+// al auditar, recupera lo que ya hubiera guardado de ese negocio (o limpia)
+async function cargarIaNotas(negocio){
+  let f={};
+  try{ const r=await fetch('/api/lead-get',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({negocio})}); f=await r.json(); }catch(e){}
+  document.getElementById('iaGpt').value=f.ia_chatgpt||'';
+  document.getElementById('iaPlx').value=f.ia_perplexity||'';
+  document.getElementById('iaCla').value=f.ia_claude||'';
+  if(actual){ actual.ia_chatgpt=f.ia_chatgpt||''; actual.ia_perplexity=f.ia_perplexity||'';
+              actual.ia_claude=f.ia_claude||''; actual.ia_gemini=f.ia_gemini||''; }
+  // recupera la respuesta de Gemini guardada (si la hay)
+  if(f.ia_gemini){ const ia=document.getElementById('iaResult');
+    ia.classList.remove('muted'); ia.textContent=f.ia_gemini; }
+}
+function keyInstrucciones(){
+  return '<div class="keybox"><b>Falta tu API key gratuita de Gemini.</b><br>'+
+    '1) Entra en <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> con tu cuenta de Google.<br>'+
+    '2) Pulsa <b>“Create API key”</b> y copia la clave (empieza por <code>AIza…</code>).<br>'+
+    '3) Pégala en el archivo <code>herramienta/gemini_api_key.txt</code> (guárdalo) y vuelve a pulsar el botón.</div>';
+}
+
+const SEG_ESTADOS=['Pendiente','Contactado','Respondió','Cliente','Descartado'];
+
+async function cargarLeads(){
+  const box=document.getElementById('leadsBox');
+  try{
+    const r=await fetch('/api/leads'); let filas=await r.json();
+    if(!filas.length){ box.innerHTML='<div class="empty">Aún no has guardado ningún lead. Audita un negocio y pulsa “Guardar como lead”.</div>'; return; }
+    filas=filas.reverse(); window._leads=filas;
+    let h='<div class="bres"><table><thead><tr><th></th><th>Negocio</th><th>Total</th>'+
+      '<th>Seguimiento</th><th>Notas</th><th>Teléfono</th><th></th></tr></thead><tbody>';
+    filas.forEach((f,i)=>{
+      const tot=parseInt(f.total_pct||0);
+      const c=tot>=70?'var(--green)':tot>=40?'var(--yellow)':'var(--red)';
+      const seg=f.seguimiento||'Pendiente';
+      const opts=SEG_ESTADOS.map(s=>`<option ${s===seg?'selected':''}>${s}</option>`).join('');
+      h+=`<tr><td><span class="dot" style="background:${c}"></span></td>
+        <td>${esc(f.negocio)}</td>
+        <td class="sc" style="color:${c}">${esc(f.total_pct)}</td>
+        <td><select class="seg seg-${seg}" onchange="updateLead(${i},'seguimiento',this.value)">${opts}</select></td>
+        <td><input class="notas-in" value="${esc(f.notas||'')}" placeholder="añadir nota…"
+             onchange="updateLead(${i},'notas',this.value)"></td>
+        <td>${esc(f.telefono||'')}</td>
+        <td><button class="del" title="Borrar lead" onclick="deleteLead(${i})">🗑</button></td></tr>`;
+    });
+    box.innerHTML=h+'</tbody></table></div>';
+  }catch(e){ box.innerHTML='<div class="empty">No se pudieron cargar los leads.</div>'; }
+}
+
+async function updateLead(i,campo,valor){
+  const f=(window._leads||[])[i]; if(!f) return;
+  const r=await fetch('/api/lead-update',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({negocio:f.negocio, campos:{[campo]:valor}})});
+  const d=await r.json();
+  if(d.ok){ f[campo]=valor; toast('Guardado ✓'); if(campo==='seguimiento') cargarLeads(); }
+  else toast('No se pudo guardar');
+}
+async function deleteLead(i){
+  const f=(window._leads||[])[i]; if(!f) return;
+  if(!confirm('¿Borrar el lead "'+f.negocio+'"? No se puede deshacer.')) return;
+  const r=await fetch('/api/lead-delete',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({negocio:f.negocio})});
+  const d=await r.json();
+  if(d.ok){ toast('Lead borrado'); cargarLeads(); } else toast('No se pudo borrar');
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+let tT;
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+async function cargarStatus(){
+  try{
+    const r=await fetch('/api/status'); const d=await r.json();
+    const f=document.getElementById('firma');
+    if(d.config_ok){ f.textContent=d.remitente.nombre+(d.remitente.telefono?' · '+d.remitente.telefono:''); }
+    else{ f.innerHTML='⚠ Rellena tus datos en <b>config.json</b> (copia config.example.json)'; }
+  }catch(e){}
+}
+
+cargarStatus();
+cargarUbicacion();
+cargarGremios();
+cargarLeads();
+</script>
+</body>
+</html>
