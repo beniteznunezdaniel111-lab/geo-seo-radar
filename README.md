@@ -21,7 +21,7 @@ Todo corre **en tu ordenador**, en español, **sin APIs de pago**: OpenStreetMap
 Requisitos: **Python 3.9+** (en Windows, [python.org](https://www.python.org/downloads/) marcando "Add to PATH"). Opcional: `pip install requests`.
 
 ```bash
-git clone https://github.com/TU_USUARIO/geo-seo-radar.git
+git clone https://github.com/beniteznunezdaniel111-lab/geo-seo-radar.git
 cd geo-seo-radar
 ```
 
